@@ -1,59 +1,63 @@
-# RickMortyUiWorkspace
+# UI Component Library & Rick & Morty Explorer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.27.
+Workspace de **Angular 19** con **TypeScript estricto** y **Tailwind CSS v3** que contiene:
 
-## Development server
+- **`projects/ui-lib/`**: librería de componentes Angular propia, publicable y reutilizable (`<ui-button>`, `<ui-card>`, `<ui-select>`, `<ui-table>`), construida con **Standalone**, **`ChangeDetectionStrategy.OnPush`** y **Signals API** (`input()`, `output()`, `model()`).
+- **`projects/demo-app/`**: aplicación demo inspirada en el universo de **Rick & Morty** que consume la librería exclusivamente desde su `public-api.ts` y consulta la [Rick and Morty API](https://rickandmortyapi.com/documentation).
 
-To start a local development server, run:
+## Estructura del workspace
 
-```bash
-ng serve
+```text
+rick-morty-ui-workspace/
+├── projects/
+│   ├── ui-lib/          # Librería de componentes (prefijo ui-)
+│   │   └── src/
+│   │       ├── public-api.ts
+│   │       └── lib/
+│   │           └── models/
+│   └── demo-app/        # App demo que consume ui-lib
+│       └── src/app/
+│           └── models/
+├── angular.json
+├── package.json
+├── tailwind.config.js
+├── tsconfig.json
+├── DEVELOPMENT_LOG.md
+└── README.md
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Requisitos previos
 
-## Code scaffolding
+- **Node.js** 18.19+ / 20.11+ / 22+
+- **npm** 10+
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Instalación y ejecución
 
 ```bash
-ng generate --help
+npm install
 ```
 
-## Building
-
-To build the project run:
+Para levantar la aplicación demo:
 
 ```bash
-ng build
+ng serve demo-app
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+*(Si no tienes Angular CLI instalado globalmente, usa `npm start` o `npx ng serve demo-app`.)*
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Para compilar la librería y la aplicación demo:
 
 ```bash
-ng test
+npm run build:lib    # Compila projects/ui-lib en dist/ui-lib
+npm run build:demo   # Compila projects/demo-app en dist/demo-app
+npm run build        # Compila ambos proyectos
 ```
 
-## Running end-to-end tests
+## Estado del proyecto
 
-For end-to-end (e2e) testing, run:
+- [x] Día 1: Workspace Angular 19, `ui-lib` + `demo-app`, Tailwind CSS v3, `strict: true`, interfaces y modelos base.
+- [ ] Día 2: Componentes `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` con JSDoc.
+- [ ] Día 3: Servicio con Signals, integración con Rick & Morty API y diseño UX en `demo-app`.
+- [ ] Día 4: Documentación final de API, auditoría de calidad y video explicativo.
 
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Consulta [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md) para ver las decisiones técnicas, el uso documentado de IA y los retos resueltos.
