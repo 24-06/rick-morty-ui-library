@@ -1,6 +1,19 @@
-# Development Log — UI Component Library & Rick & Morty Explorer
+# Bitácora de Desarrollo — `DEVELOPMENT_LOG.md`
 
-Bitácora del proceso de desarrollo, decisiones técnicas, uso de herramientas de IA y retos resueltos.
+Registro ordenado del proceso de construcción, decisiones técnicas, **uso transparente de herramientas de IA**, y retos resueltos para **UI Component Library & Rick & Morty Explorer**.
+
+> **Nota sobre uso de IA:** En todo el desarrollo se utilizó **Antigravity (asistente de IA basado en Gemini)** como apoyo de planificación, generación de código y auditoría. Cada propuesta fue revisada, ajustada a los requisitos reales de la prueba y verificada mediante compilación estricta (`ng build ui-lib`, `ng build demo-app`), auditoría estática y pruebas manuales en el navegador.
+
+---
+
+## Resumen de uso de IA
+
+| # | Etapa | Objetivo | Verificación aplicada |
+|---|---|---|---|
+| 1 | Día 1 | Análisis del enunciado, plan de 4 días y configuración base del workspace | `ng build ui-lib` + verificación de Tailwind `3.4.19` |
+| 2 | Día 2 | Implementación de `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` | `ng build ui-lib` (Ivy partial compilation) |
+| 3 | Día 3 | Servicio con Signals (`RickMortyExplorerService`) y UI de `demo-app` | `ng build demo-app` (con y sin `dist/ui-lib`) + auditoría estática |
+| 4 | Día 4 | `README.md` en español con tablas de API, revisión visual y guion del video | Verificación manual en `http://localhost:4200/` |
 
 ---
 
@@ -8,116 +21,108 @@ Bitácora del proceso de desarrollo, decisiones técnicas, uso de herramientas d
 
 ### Decisiones técnicas tomadas
 1. **Angular 19.2 con workspace multi-proyecto** (`--create-application=false`):
-   - Separación estricta entre `projects/ui-lib` (librería publicable con `ng-packagr`) y `projects/demo-app` (aplicación consumidora).
-   - Se eligió Angular 19 porque ya ofrece de forma estable la Signals API completa (`input()`, `output()`, `model()`), es compatible con Node 22 y funciona sin fricción con Tailwind CSS v3.
-2. **Tailwind CSS v3 (`^3.4.17`)**:
-   - Se fijó explícitamente la versión 3 en `package.json` para evitar instalar v4 (restricción explícita de la prueba).
-   - `tailwind.config.js` incluye las rutas de `projects/demo-app/src/**/*.{html,ts}` y `projects/ui-lib/src/**/*.{html,ts}` para que todas las clases de utilidad usadas en la librería se compilen en la app demo.
+   - Separación clara entre `projects/ui-lib` (librería publicable con `ng-packagr 19.2.2`) y `projects/demo-app` (aplicación consumidora).
+   - Se eligió Angular 19 porque ya ofrece de forma estable la Signals API completa (`input()`, `output()`, `model()`), es compatible con Node `v22.19.0` y funciona sin fricción con Tailwind CSS v3.
+2. **Tailwind CSS v3 (`3.4.19`)**:
+   - Se fijó explícitamente la rama v3 (`tailwindcss@^3.4.17`) en `package.json` para evitar instalar v4 (restricción obligatoria de la prueba).
+   - `tailwind.config.js` escanea tanto `projects/demo-app/src/**/*.{html,ts}` como `projects/ui-lib/src/**/*.{html,ts}` para que todas las clases de la librería se compilen en la app demo.
 3. **Resolución de `ui-lib` en `tsconfig.json`**:
    - Se configuró `"paths": { "ui-lib": ["./dist/ui-lib", "./projects/ui-lib/src/public-api.ts"] }`.
-   - Así, `demo-app` siempre importa exclusivamente desde la API pública (`'ui-lib'`), nunca desde rutas internas. Además, si alguien clona el repo y ejecuta `ng serve demo-app` antes de correr `ng build ui-lib`, la resolución funciona de inmediato, sin sacrificar el build empaquetado con `ng build ui-lib`.
-4. **Tipado estricto (cero `any`)**:
-   - `strict: true`, `strictTemplates: true`, `strictInputAccessModifiers: true`, `noPropertyAccessFromIndexSignature: true`.
-   - Se definieron modelos genéricos para la librería (`TableColumn<T>`, `TableAction<T>`, `SelectOption`, `ButtonVariant`, `ButtonSize`, `CardElevation`) e interfaces de dominio para la API (`Character`, `Episode`, `Location`, `ApiResponse<T>`).
-5. **Prefijo propio `ui-`**:
-   - Configurado en `angular.json` para `ui-lib` (`<ui-button>`, `<ui-card>`, `<ui-select>`, `<ui-table>`).
+   - `demo-app` importa únicamente desde `'ui-lib'` (nunca rutas internas) y funciona tanto con el paquete compilado (`dist/ui-lib`) como al ejecutar `npm install && ng serve demo-app` en un clon limpio.
+4. **Tipado estricto y prefijo propio `ui-`**:
+   - `strict: true`, `strictTemplates: true`, `strictInputAccessModifiers: true` y `noPropertyAccessFromIndexSignature: true`.
+   - Se definieron modelos genéricos en `projects/ui-lib/src/lib/models/` e interfaces de dominio (`Character`, `Episode`, `Location`, `ApiResponse<T>`) en `projects/demo-app/src/app/models/rick-morty.models.ts`.
 
-### Uso de herramientas de IA
-
-#### Registro 1 — Análisis de requerimientos y diseño del plan de 4 días
-- **Prompt utilizado:** *"Deseo hacer esta prueba técnica paso a paso para no tener inconvenientes al momento de mandar la evidencia, y poder hacer bien el video explicativo. Tengo plazo de 4 días empezando desde hoy. Quiero que todo salga bien sin dañar nada. Examina la prueba."*
-- **Qué se aceptó y por qué:** La revisión de los 7 criterios de evaluación, el desglose en 4 días, la elección de Angular 19 + Tailwind CSS v3 y la detección temprana de particularidades de la Rick and Morty API (404 cuando no hay resultados y soporte de `?status=` solo en `/character`).
-- **Qué se rechazó o modificó:** Se descartó instalar `skip-tests` en `ng generate library` porque Angular CLI 19 no soporta esa bandera para librerías; se optó por crear la librería sin bandera y luego limpiar los archivos boilerplate innecesarios. También se decidió mantener el PDF original fuera de la carpeta del repositorio Git para no versionar el enunciado.
+### Registro de uso de IA — Día 1
+- **Herramienta:** Antigravity (Gemini)
+- **Prompt utilizado:** *"Deseo hacer esta prueba técnica paso a paso para no tener inconvenientes al momento de mandar la evidencia, y poder hacer bien el video explicativo. Tengo plazo de 4 días empezando desde hoy. Quiero que todo salga bien sin dañar nada. Examina la prueba."* (seguido de la confirmación para crear el workspace en subcarpeta y configurar Git en la rama `main`).
+- **Qué se aceptó y por qué:**
+  - El desglose de los 7 criterios de evaluación y el plan en 4 días.
+  - La elección de Angular 19.2 + Tailwind CSS v3 y la estructura de workspace sin aplicación raíz por defecto.
+  - La detección temprana de particularidades de la Rick and Morty API (`404` cuando no hay coincidencias y filtro `?status=` soportado únicamente por `/character`).
+- **Qué se rechazó o modificó:**
+  - Se mantuvo el PDF original fuera de la carpeta `rick-morty-ui-workspace/` para no versionar el enunciado en GitHub.
+  - Se reemplazó el `projects/ui-lib/README.md` autogenerado en inglés por una versión breve en español para mantener consistencia documental.
+  - Se renombró la rama inicial `master` a `main` antes del primer `git push`.
 
 ### Retos y soluciones
-- **Bandera `--skip-tests` no soportada en `ng generate library`:** El comando falló con `Unknown argument: skip-tests`. Se re-ejecutó sin esa bandera y se aplicó `--skip-tests=true` únicamente en `demo-app`.
-- **Disco `C:` al 100% (`0,00 GB` libres) durante `npm install`:** Se detuvo el proceso de inmediato para evitar corrupción de `node_modules`. Se diagnosticó el peso de cachés temporales (`npm-cache` 0,72 GB y `%TEMP%` 1,83 GB), se ejecutó `npm cache clean --force` y se eliminaron únicamente archivos temporales no bloqueados en `%TEMP%`, liberando **2,25 GB** antes de retomar la instalación.
-- **Angular CLI no instalado globalmente:** Se utilizó `npx @angular/cli@19` para crear el workspace; los comandos internos funcionan con `@angular/cli` local vía `npx ng` o scripts `npm`.
+- **Bandera `--skip-tests` no soportada en `ng generate library`:** Angular CLI 19 arrojó `Unknown argument: skip-tests`. Se generó la librería sin esa bandera, se eliminaron los archivos boilerplate (`ui-lib.component.*`, `ui-lib.service.*`) y se aplicó `--skip-tests=true` únicamente en `demo-app`.
+- **Disco `C:` lleno (`0,00 GB` libres) durante `npm install`:** Se canceló la instalación de inmediato para evitar corrupción de `node_modules`. Tras medir carpetas temporales (`npm-cache`: 0,72 GB y `%TEMP%`: 1,83 GB), se ejecutó `npm cache clean --force` y se eliminaron únicamente archivos temporales no bloqueados en `%TEMP%`, recuperando **2,25 GB** antes de completar `npm install`.
+- **Angular CLI no instalado globalmente:** Se usó `npx @angular/cli@19` para inicializar el workspace; todos los comandos del proyecto corren con el `@angular/cli` local vía `npm start` o `npx ng`.
 
 ---
 
 ## Día 2 — Librería de Componentes (`projects/ui-lib`)
 
 ### Decisiones técnicas tomadas
-1. **Signals API en los 4 componentes (`input()`, `output()`, `model()`)**:
-   - Cero uso de decoradores `@Input()` / `@Output()`.
-   - `input.required<T>()` en propiedades esenciales (`label` en `<ui-button>`, `title` en `<ui-card>`, `columns` en `<ui-table>`) para detectar omisiones en tiempo de compilación con `strictTemplates: true`.
-2. **`<ui-button>`**:
-   - Estados calculados con `computed()` (`isInteractionBlocked` y `buttonClasses`) para garantizar reactividad mínima bajo `ChangeDetectionStrategy.OnPush`.
-   - Usa `type="button"` por defecto, `aria-busy` durante `loading` y spinner SVG inline sin dependencias externas.
-3. **`<ui-card>`**:
-   - El header se implementó como un `<button type="button">` semántico en lugar de un `<div>` clickeable para asegurar navegación por teclado (`Enter` / `Space`) y foco visible.
-   - El body proyecta contenido arbitrario con `<ng-content />`.
-4. **`<ui-select>`**:
-   - Generador incremental de IDs (`nextSelectId`) para vincular `<label [for]>` con `<select [id]>` de forma única y accesible.
-   - Binding directo con `[value]="value() ?? ''"` y `(change)` sin `ngModel`, evitando conflictos al resetear el filtro desde el componente padre (`value.set(null)`).
-   - Emite el objeto completo `SelectOption` mediante `selectionChange` únicamente cuando el usuario elige una opción válida.
-5. **`<ui-table>` genérica**:
-   - Declarada como `TableComponent<T extends object>` con `getCellValue(row: T, key: keyof T & string): string` usando `unknown` y *type narrowing* estricto (cero `any`).
-   - Reutiliza `<ui-button>` para las acciones `Ver` y `Eliminar` (composición interna sin dependencias circulares).
-   - Implementa los tres estados requeridos: `errorMessage` (alerta roja con `role="alert"`), `loading` (6 filas skeleton con `animate-pulse`) y estado vacío ilustrativo (`emptyMessage`).
+1. **Signals API + `OnPush` en los 4 componentes:**
+   - Cero decoradores `@Input()` / `@Output()`.
+   - Uso de `input.required<T>()` en `label` (`<ui-button>`), `title` (`<ui-card>`) y `columns` (`<ui-table>`) para validar contratos obligatorios en compilación.
+2. **Diseño de cada componente:**
+   - **`<ui-button>`:** clases dinámicas y bloqueo de interacción con `computed()`, `type="button"` por defecto, `aria-busy` y spinner SVG inline en `loading`.
+   - **`<ui-card>`:** header implementado como `<button type="button">` semántico (accesible con `Enter` / `Space`) y proyección con `<ng-content />`.
+   - **`<ui-select>`:** IDs únicos (`nextSelectId`) conectando `<label>` y `<select>`, binding directo con `[value]="value() ?? ''"` y `(change)` sin `ngModel` (permite resetear desde el padre con `value.set(null)` sin desincronizaciones) y emisión del `SelectOption` completo mediante `selectionChange`.
+   - **`<ui-table>`:** genérica (`TableComponent<T extends object>`), `getCellValue(row, key)` usando `unknown` y *type narrowing* estricto (cero `any`), composición interna con `<ui-button>` para `Ver` y `Eliminar`, y los tres estados requeridos (`errorMessage`, skeleton `loading` de 6 filas y `emptyMessage`).
 
-### Uso de herramientas de IA
-
-#### Registro 2 — Implementación de los 4 componentes base de `ui-lib`
-- **Prompt utilizado:** *"listo. Sigamos"* (continuación del plan acordado para implementar `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` según las especificaciones del PDF).
-- **Qué se aceptó y por qué:** La estructura standalone + `OnPush`, el uso de `computed()` para clases Tailwind dinámicas, la composición de `<ui-button>` dentro de `<ui-table>` y el *type narrowing* de `unknown` en `getCellValue` para evitar `any`.
-- **Qué se rechazó o modificó:** Se cambiaron los textos visibles predeterminados de `<ui-select>` y `<ui-table>` de inglés a español (`Selecciona una opción`, `Acciones`, `Ver`, `Eliminar`, `No se encontraron registros.`, `Error al cargar los datos`) para mantener coherencia con el idioma del enunciado y la experiencia de usuario.
+### Registro de uso de IA — Día 2
+- **Herramienta:** Antigravity (Gemini)
+- **Prompt utilizado:** Continuación del plan acordado (*"listo. Sigamos"* — implementación de `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` cumpliendo la tabla de API y convenciones del PDF).
+- **Qué se aceptó y por qué:**
+  - La arquitectura `standalone: true` + `ChangeDetectionStrategy.OnPush`, el cálculo reactivo de clases Tailwind con `computed()` y la composición interna de `<ui-button>` dentro de `<ui-table>`.
+  - El *type narrowing* sobre `unknown` en `getCellValue` para garantizar tipado estricto sin `any`.
+- **Qué se rechazó o modificó:**
+  - Se tradujeron los textos visibles por defecto de `<ui-select>` y `<ui-table>` de inglés a español (`Selecciona una opción`, `Acciones`, `Ver`, `Eliminar`, `No se encontraron registros.`, `Error al cargar los datos`) para mantener coherencia con el idioma del enunciado.
+  - Se evitó inspeccionar propiedades de dominio (como `origin.name`) dentro de `<ui-table>` para preservar su desacoplamiento total.
 
 ### Retos y soluciones
-- **Desacoplamiento estricto en `<ui-table>`:** Se evitó inspeccionar propiedades de dominio (como `origin.name`) dentro de `getCellValue` para que la tabla siga siendo completamente agnóstica al dominio de Rick & Morty.
-- **Compilación de librería:** Se verificó con `ng build ui-lib` en modo `Ivy partial compilation mode`, compilando los 4 componentes y sus tipos públicos en `dist/ui-lib` sin errores.
+- **Exportación limpia:** Todos los componentes y modelos se re-exportaron únicamente desde `projects/ui-lib/src/public-api.ts` y se verificó la compilación en modo *Ivy partial compilation* con `ng build ui-lib` (sin errores ni warnings).
 
 ---
 
 ## Día 3 — Servicio con Signals e Integración en `demo-app`
 
 ### Decisiones técnicas tomadas
-1. **Servicio de estado reactivo (`RickMortyExplorerService`)**:
-   - Centraliza todas las signals privadas (`_activeResource`, `_statusFilter`, `_characters`, `_episodes`, `_locations`, `_totalCount`, `_loading`, `_error`, `_selectedRecord`, `_pendingDelete`, `_feedbackMessage`) y expone únicamente vistas de solo lectura (`.asReadonly()`) y `computed()`.
-   - Cancela peticiones anteriores en vuelo (`this.activeRequest?.unsubscribe()`) cuando el usuario cambia rápidamente de recurso o filtro, evitando *race conditions*.
-   - Ningún componente usa `HttpClient` directamente.
-2. **Tablas tipadas por recurso mediante `@switch`**:
-   - En lugar de forzar un cast inseguro (`as unknown as TableColumn<ResourceRecord>[]`), `AppComponent` renderiza `<ui-table>` según `explorer.activeResource()` con arrays tipados (`TableColumn<Character>[]`, `TableColumn<Episode>[]`, `TableColumn<Location>[]`).
-   - Esto garantiza inferencia estricta de tipos en `rows`, `columns` y `actionTriggered` con cero `any`.
-3. **Manejo real de la Rick and Morty API**:
-   - Solo `/character` soporta `?status=alive|dead|unknown`. Al cambiar a `Episodes` o `Locations`, el filtro se resetea a `null`, se deshabilita y se muestra un aviso informativo claro.
-   - HTTP `404` se traduce en estado vacío (`empty state`, `error = null`), mientras que otros errores HTTP o de red activan el estado rojo de error en `<ui-table>`.
-4. **Modales accesibles con `<ui-card>` y `<ng-content>`**:
-   - **Modal de detalle**: muestra todos los campos del registro seleccionado (personaje con imagen, status badge, especie, tipo, género, origen, ubicación, episodios, fecha y URL; episodio y ubicación con todos sus campos) y conecta `(headerClicked)`.
-   - **Modal de confirmación de eliminación**: confirma la acción `delete`, emite el flujo y elimina la fila del estado local mostrando un banner de feedback (aclarando que la API pública es de solo lectura).
-   - Ambos modales soportan cierre por botón `Cerrar`/`Cancelar`, clic fuera del card y tecla `Escape`.
-5. **Compatibilidad para clonado limpio (`fresh clone`)**:
-   - Se comprobó que `ng build demo-app` compila con éxito **incluso si `dist/ui-lib` no existe aún**, gracias al fallback configurado en `tsconfig.json` `paths`.
+1. **Servicio centralizado (`RickMortyExplorerService`):**
+   - Administra el estado mediante signals privadas expuestas con `.asReadonly()` y `computed()`.
+   - Cancela peticiones anteriores en vuelo (`this.activeRequest?.unsubscribe()`) ante cambios rápidos de recurso o filtro para evitar *race conditions*.
+   - Ningún componente inyecta ni llama a `HttpClient`.
+2. **Tablas estrictamente tipadas con `@switch`:**
+   - `AppComponent` renderiza `<ui-table>` por recurso con `TableColumn<Character>[]`, `TableColumn<Episode>[]` y `TableColumn<Location>[]`, evitando casts inseguros (`as unknown as ...`) y manteniendo inferencia estricta en `rows` y `actionTriggered`.
+3. **Comportamiento real de la Rick and Morty API:**
+   - Solo `/character` soporta `?status=alive|dead|unknown`. Al cambiar a `Episodes` o `Locations`, el filtro se resetea a `null`, se deshabilita y muestra un aviso informativo.
+   - HTTP `404` se interpreta como ausencia de resultados (**empty state**), reservando el estado rojo de error para fallos reales de red o servidor.
+4. **Modales y confirmación de acciones:**
+   - Modal de detalle construido con `<ui-card elevation="raised">` + `<ng-content>`, mostrando todos los campos según el tipo de recurso y conectando `(headerClicked)`.
+   - Modal de confirmación al pulsar `Eliminar`: retira la fila del estado local y muestra un banner confirmando la emisión de `delete` (la API pública es de solo lectura).
+   - Ambos modales cierran con botón, clic en el backdrop y tecla `Escape`.
 
-### Uso de herramientas de IA
-
-#### Registro 3 — Servicio de Signals y UI del Explorer (`demo-app`)
-- **Prompt utilizado:** *"listo"* (continuación del Día 3 según el plan acordado).
-- **Qué se aceptó y por qué:** El patrón de signals privadas con `.asReadonly()`, la cancelación de peticiones con `Subscription.unsubscribe()`, el uso de `@switch` para mantener tipado estricto sin casts y los *type guards* (`isCharacter`, `isEpisode`, `isLocation`) para proyectar cada vista de detalle en `<ng-content>`.
-- **Qué se rechazó o modificó:** Se descartó enviar `?status=` en `/episode` y `/location` porque la API oficial de Rick & Morty no filtra esos endpoints por estado; en su lugar se deshabilita el selector con un aviso explicativo y se reinicia automáticamente el filtro. También se ajustó la búsqueda recursiva del script de auditoría (`Get-ChildItem -Recurse`) porque el glob inicial `projects\**\*.ts` en PowerShell no escaneaba todos los niveles.
+### Registro de uso de IA — Día 3
+- **Herramienta:** Antigravity (Gemini)
+- **Prompt utilizado:** Continuación del plan acordado (*"listo"* — creación de `RickMortyExplorerService` con Signals, UI temática de Rick & Morty en `demo-app`, modales y auditoría de reglas).
+- **Qué se aceptó y por qué:**
+  - El patrón de signals privadas con `.asReadonly()`, la cancelación de peticiones con `Subscription.unsubscribe()`, el uso de `@switch` por recurso y los *type guards* (`isCharacter`, `isEpisode`, `isLocation`) para proyectar cada vista de detalle en `<ng-content>`.
+- **Qué se rechazó o modificó:**
+  - Se descartó enviar `?status=` a `/episode` y `/location` porque la API oficial no filtra esos endpoints por estado; en su lugar se deshabilita el selector con un mensaje claro.
+  - Se corrigió el script de auditoría para usar `Get-ChildItem -Recurse` en PowerShell, ya que el glob inicial `projects\**\*.ts` no cubría todos los subdirectorios.
 
 ### Retos y soluciones
-- **Validación de compilación sin `dist/ui-lib`:** Se renombró temporalmente `dist/ui-lib`, se ejecutó `ng build demo-app` (exit code `0`, `240.94 kB` inicial) y se restauró `dist/ui-lib`, confirmando que `npm install && ng serve demo-app` funciona desde el primer intento.
-- **Auditoría estática de reglas:** Se revisaron los 14 archivos `.ts` en `projects/`: `0` usos de `any`, `0` decoradores `@Input()` / `@Output()`, `0` imports internos de `ui-lib`, `HttpClient` únicamente en `app.config.ts` y `RickMortyExplorerService`, y `standalone: true` + `OnPush` en los 5 componentes.
+- **Prueba de clonado limpio sin `dist/ui-lib`:** Se renombró temporalmente `dist/ui-lib`, se ejecutó `ng build demo-app` (exit code `0`, bundle inicial `240.94 kB` / `68.16 kB` comprimido) y se restauró `dist/ui-lib`, confirmando que `npm install && ng serve demo-app` funciona desde el primer intento.
+- **Auditoría estática de los 14 archivos `.ts` en `projects/`:** `0` usos de `any`, `0` decoradores `@Input()` / `@Output()`, `0` imports internos de `ui-lib`, `HttpClient` únicamente en `app.config.ts` y `RickMortyExplorerService`, y `standalone: true` + `OnPush` en los 5 componentes.
+- **Endpoints verificados en vivo:** `/character` (`826`), `/character?status=alive` (`439`), `/episode` (`51`) y `/location` (`126`).
 
 ---
 
-## Día 4 — Documentación Final, Revisión Visual y Preparación de Entrega
+## Día 4 — Documentación Final, Revisión Visual y Video Explicativo
 
 ### Decisiones técnicas tomadas
-1. **`README.md` completo en español**:
-   - Incluye arquitectura del workspace, convenciones aplicadas, instrucciones de instalación y ejecución (`npm install` + `ng serve demo-app`), tablas de API completas por componente (`inputs`, `outputs`, `model`, modelos y ejemplos HTML) y decisiones de diseño relevantes.
-2. **Revisión visual en vivo (`localhost:4200`)**:
-   - Verificación manual del flujo completo (carga inicial en `Characters`, cambio de filtro `status`, cambio a `Episodes` / `Locations` con reseteo automático de filtro, modal de detalle vía `<ng-content>`, modal de confirmación de eliminación, responsividad mobile/desktop y tecla `Escape`).
+1. **`README.md` completo en español:** arquitectura, convenciones, instalación y ejecución, tablas de API completas por componente (`inputs`, `outputs`, `model`, modelos y ejemplos HTML) y decisiones de diseño.
+2. **Validación manual en vivo (`http://localhost:4200/`):** se probó la carga inicial en `Characters`, filtros `status`, reseteo y bloqueo en `Episodes` / `Locations`, modal de detalle (`<ng-content>` + `headerClicked`), confirmación de eliminación con banner de feedback y vista responsiva.
 
-### Uso de herramientas de IA
-
-#### Registro 4 — Cierre documental y guion para video explicativo
-- **Prompt utilizado:** *"listo"* (cierre del Día 4: levantar la app demo, completar el `README.md` en español con tablas de API y preparar la entrega y el video explicativo).
-- **Qué se aceptó y por qué:** La documentación detallada en español para los cuatro componentes con ejemplos HTML copiables y una guía breve para estructurar el video explicativo enfocada en las decisiones técnicas.
-- **Qué se rechazó o modificó:** Se verificaron todos los nombres exactos de inputs, outputs, modelos y valores por defecto contra el código fuente antes de documentarlos en el `README.md`, evitando cualquier discrepancia entre la documentación y la implementación.
+### Registro de uso de IA — Día 4
+- **Herramienta:** Antigravity (Gemini)
+- **Prompt utilizado:** Cierre del proyecto (*"listo"* — levantar la app demo, completar `README.md` con tablas de API en español y revisar el orden y claridad de `DEVELOPMENT_LOG.md`).
+- **Qué se aceptó y por qué:** La documentación detallada por componente, la tabla resumen de uso de IA y la guía estructurada para presentar el video explicativo.
+- **Qué se rechazó o modificó:** Se contrastaron todos los nombres de inputs, outputs, tipos y valores por defecto contra el código fuente real, y se reorganizaron los registros de IA para que cada entrada incluya herramienta, contexto del prompt, decisiones aceptadas y ajustes realizados.
 
 ### Retos y soluciones
-- **Consistencia de ejecución en Windows:** Se levantó el servidor de desarrollo (`npx ng serve demo-app --port 4200`) en modo persistente accesible desde el navegador local para la revisión visual y la grabación del video explicativo.
-
+- **Acceso local en Windows:** Se inició `npx ng serve demo-app --port 4200` en un proceso persistente accesible desde el navegador local para la revisión visual y la grabación del video explicativo.
