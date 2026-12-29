@@ -13,7 +13,7 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
 | 1 | Día 1 | Análisis del enunciado, plan de 4 días y configuración base del workspace | `ng build ui-lib` + verificación de Tailwind `3.4.19` |
 | 2 | Día 2 | Implementación de `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` | `ng build ui-lib` (Ivy partial compilation) |
 | 3 | Día 3 | Servicio con Signals (`RickMortyExplorerService`) y UI de `demo-app` | `ng build demo-app` (con y sin `dist/ui-lib`) + auditoría estática |
-| 4 | Día 4 | `README.md` en español con tablas de API, revisión visual y guion del video | Verificación manual en `http://localhost:4200/` |
+| 4 | Día 4 | `README.md` en español con tablas de API y verificación visual | Verificación manual en `http://localhost:4200/` |
 
 ---
 
@@ -112,7 +112,7 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
 
 ---
 
-## Día 4 — Documentación Final, Revisión Visual y Video Explicativo
+## Día 4 — Documentación Final y Revisión Visual
 
 ### Decisiones técnicas tomadas
 1. **`README.md` completo en español:** arquitectura, convenciones, instalación y ejecución, tablas de API completas por componente (`inputs`, `outputs`, `model`, modelos y ejemplos HTML) y decisiones de diseño.
@@ -120,8 +120,8 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
 
 ### Registro de uso de IA — Día 4
 - **Herramienta:** Asistente de IA
-- **Solicitud / prompt formulado:** *«Completar el `README.md` en español con tablas de API y ejemplos HTML, revisar la organización de `DEVELOPMENT_LOG.md`, levantar la app demo para verificación visual y preparar un guion para el video explicativo.»*
-- **Qué se aceptó y por qué:** La documentación detallada por componente, la tabla resumen de uso de IA y la guía estructurada para presentar el video explicativo.
+- **Solicitud / prompt formulado:** *«Completar el `README.md` en español con tablas de API y ejemplos HTML, revisar la organización de `DEVELOPMENT_LOG.md` y levantar la app demo para verificación visual.»*
+- **Qué se aceptó y por qué:** La documentación detallada por componente y la tabla resumen de uso de IA.
 - **Qué se rechazó o modificó:** Se contrastaron todos los nombres de inputs, outputs, tipos y valores por defecto contra el código fuente real, y se reorganizaron los registros de IA para que cada entrada incluya herramienta, contexto del prompt, decisiones aceptadas y ajustes realizados.
 
 ### Retos y soluciones
