@@ -56,7 +56,7 @@ npm run build        # Compila ambos proyectos
 ## Estado del proyecto
 
 - [x] Día 1: Workspace Angular 19, `ui-lib` + `demo-app`, Tailwind CSS v3, `strict: true`, interfaces y modelos base.
-- [ ] Día 2: Componentes `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` con JSDoc.
+- [x] Día 2: Componentes `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` con JSDoc.
 - [ ] Día 3: Servicio con Signals, integración con Rick & Morty API y diseño UX en `demo-app`.
 - [ ] Día 4: Documentación final de API, auditoría de calidad y video explicativo.
 
