@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-space-950 text-slate-100 font-sans antialiased min-h-screen;
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(151, 206, 76, 0.12), transparent 38%),
+      radial-gradient(circle at 88% 18%, rgba(0, 181, 204, 0.14), transparent 36%),
+      radial-gradient(circle at 50% 95%, rgba(142, 68, 173, 0.12), transparent 42%);
+    background-attachment: fixed;
+  }
+
+  /* Custom scrollbar matching dark sci-fi aesthetic */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-space-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-space-600 rounded-full hover:bg-portal/60 transition-colors;
+  }
+}
