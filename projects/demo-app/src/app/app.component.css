@@ -1,0 +1,5 @@
+/* Styling is handled primarily with Tailwind CSS v3 utility classes. */
+:host {
+  display: block;
+}
+
