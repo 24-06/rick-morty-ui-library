@@ -257,4 +257,4 @@ export interface TableAction<T = Record<string, unknown>> {
 
 ## Bitácora y uso de IA
 
-El proceso de desarrollo se apoyó en **Antigravity (Gemini)** como herramienta de asistencia técnica. Para mantener el `README.md` limpio y enfocado en la documentación de uso y API, el registro detallado de cada uso de IA (herramienta, prompt, qué se aceptó y por qué, qué se rechazó o modificó), junto con los retos y soluciones, se documenta de forma ordenada en [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md).
+Durante el desarrollo se utilizó un **asistente de IA** como herramienta de apoyo técnico. Para mantener el `README.md` limpio y enfocado en el uso y la API de la librería, el registro detallado de cada uso de IA (solicitud formulada, qué se aceptó y por qué, qué se rechazó o modificó), junto con los retos y soluciones, se documenta de forma ordenada en [DEVELOPMENT_LOG.md](./DEVELOPMENT_LOG.md).

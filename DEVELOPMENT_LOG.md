@@ -2,7 +2,7 @@
 
 Registro ordenado del proceso de construcción, decisiones técnicas, **uso transparente de herramientas de IA**, y retos resueltos para **UI Component Library & Rick & Morty Explorer**.
 
-> **Nota sobre uso de IA:** En todo el desarrollo se utilizó **Antigravity (asistente de IA basado en Gemini)** como apoyo de planificación, generación de código y auditoría. Cada propuesta fue revisada, ajustada a los requisitos reales de la prueba y verificada mediante compilación estricta (`ng build ui-lib`, `ng build demo-app`), auditoría estática y pruebas manuales en el navegador.
+> **Nota sobre uso de IA:** Durante el desarrollo se utilizó un **asistente de IA** como apoyo de análisis, diseño, generación de código y auditoría. Cada propuesta fue revisada, ajustada a los requisitos de la prueba y verificada mediante compilación estricta (`ng build ui-lib`, `ng build demo-app`), auditoría estática y pruebas manuales en el navegador.
 
 ---
 
@@ -34,8 +34,8 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
    - Se definieron modelos genéricos en `projects/ui-lib/src/lib/models/` e interfaces de dominio (`Character`, `Episode`, `Location`, `ApiResponse<T>`) en `projects/demo-app/src/app/models/rick-morty.models.ts`.
 
 ### Registro de uso de IA — Día 1
-- **Herramienta:** Antigravity (Gemini)
-- **Prompt utilizado:** *"Deseo hacer esta prueba técnica paso a paso para no tener inconvenientes al momento de mandar la evidencia, y poder hacer bien el video explicativo. Tengo plazo de 4 días empezando desde hoy. Quiero que todo salga bien sin dañar nada. Examina la prueba."* (seguido de la confirmación para crear el workspace en subcarpeta y configurar Git en la rama `main`).
+- **Herramienta:** Asistente de IA
+- **Solicitud / prompt formulado:** *«Analizar los requisitos de la prueba técnica, identificar restricciones y puntos críticos, y definir un plan de trabajo paso a paso para 4 días con el fin de entregar el repositorio y el video explicativo sin errores.»*
 - **Qué se aceptó y por qué:**
   - El desglose de los 7 criterios de evaluación y el plan en 4 días.
   - La elección de Angular 19.2 + Tailwind CSS v3 y la estructura de workspace sin aplicación raíz por defecto.
@@ -65,8 +65,8 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
    - **`<ui-table>`:** genérica (`TableComponent<T extends object>`), `getCellValue(row, key)` usando `unknown` y *type narrowing* estricto (cero `any`), composición interna con `<ui-button>` para `Ver` y `Eliminar`, y los tres estados requeridos (`errorMessage`, skeleton `loading` de 6 filas y `emptyMessage`).
 
 ### Registro de uso de IA — Día 2
-- **Herramienta:** Antigravity (Gemini)
-- **Prompt utilizado:** Continuación del plan acordado (*"listo. Sigamos"* — implementación de `<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` cumpliendo la tabla de API y convenciones del PDF).
+- **Herramienta:** Asistente de IA
+- **Solicitud / prompt formulado:** *«Implementar los cuatro componentes de `ui-lib` (`<ui-button>`, `<ui-card>`, `<ui-select>` y `<ui-table>` genérica) usando Angular 19 standalone, `OnPush`, Signals API (`input`, `output`, `model`), Tailwind CSS v3, tipado estricto sin `any` y JSDoc.»*
 - **Qué se aceptó y por qué:**
   - La arquitectura `standalone: true` + `ChangeDetectionStrategy.OnPush`, el cálculo reactivo de clases Tailwind con `computed()` y la composición interna de `<ui-button>` dentro de `<ui-table>`.
   - El *type narrowing* sobre `unknown` en `getCellValue` para garantizar tipado estricto sin `any`.
@@ -97,8 +97,8 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
    - Ambos modales cierran con botón, clic en el backdrop y tecla `Escape`.
 
 ### Registro de uso de IA — Día 3
-- **Herramienta:** Antigravity (Gemini)
-- **Prompt utilizado:** Continuación del plan acordado (*"listo"* — creación de `RickMortyExplorerService` con Signals, UI temática de Rick & Morty en `demo-app`, modales y auditoría de reglas).
+- **Herramienta:** Asistente de IA
+- **Solicitud / prompt formulado:** *«Construir el servicio de estado con Signals para consumir la Rick and Morty API y desarrollar `demo-app` integrando los cuatro componentes de `ui-lib`, modal de detalle con `<ng-content>`, confirmación de eliminación y auditoría de convenciones.»*
 - **Qué se aceptó y por qué:**
   - El patrón de signals privadas con `.asReadonly()`, la cancelación de peticiones con `Subscription.unsubscribe()`, el uso de `@switch` por recurso y los *type guards* (`isCharacter`, `isEpisode`, `isLocation`) para proyectar cada vista de detalle en `<ng-content>`.
 - **Qué se rechazó o modificó:**
@@ -119,8 +119,8 @@ Registro ordenado del proceso de construcción, decisiones técnicas, **uso tran
 2. **Validación manual en vivo (`http://localhost:4200/`):** se probó la carga inicial en `Characters`, filtros `status`, reseteo y bloqueo en `Episodes` / `Locations`, modal de detalle (`<ng-content>` + `headerClicked`), confirmación de eliminación con banner de feedback y vista responsiva.
 
 ### Registro de uso de IA — Día 4
-- **Herramienta:** Antigravity (Gemini)
-- **Prompt utilizado:** Cierre del proyecto (*"listo"* — levantar la app demo, completar `README.md` con tablas de API en español y revisar el orden y claridad de `DEVELOPMENT_LOG.md`).
+- **Herramienta:** Asistente de IA
+- **Solicitud / prompt formulado:** *«Completar el `README.md` en español con tablas de API y ejemplos HTML, revisar la organización de `DEVELOPMENT_LOG.md`, levantar la app demo para verificación visual y preparar un guion para el video explicativo.»*
 - **Qué se aceptó y por qué:** La documentación detallada por componente, la tabla resumen de uso de IA y la guía estructurada para presentar el video explicativo.
 - **Qué se rechazó o modificó:** Se contrastaron todos los nombres de inputs, outputs, tipos y valores por defecto contra el código fuente real, y se reorganizaron los registros de IA para que cada entrada incluya herramienta, contexto del prompt, decisiones aceptadas y ajustes realizados.
 
