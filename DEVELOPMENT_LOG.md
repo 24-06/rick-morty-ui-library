@@ -101,3 +101,23 @@ Bitácora del proceso de desarrollo, decisiones técnicas, uso de herramientas d
 - **Validación de compilación sin `dist/ui-lib`:** Se renombró temporalmente `dist/ui-lib`, se ejecutó `ng build demo-app` (exit code `0`, `240.94 kB` inicial) y se restauró `dist/ui-lib`, confirmando que `npm install && ng serve demo-app` funciona desde el primer intento.
 - **Auditoría estática de reglas:** Se revisaron los 14 archivos `.ts` en `projects/`: `0` usos de `any`, `0` decoradores `@Input()` / `@Output()`, `0` imports internos de `ui-lib`, `HttpClient` únicamente en `app.config.ts` y `RickMortyExplorerService`, y `standalone: true` + `OnPush` en los 5 componentes.
 
+---
+
+## Día 4 — Documentación Final, Revisión Visual y Preparación de Entrega
+
+### Decisiones técnicas tomadas
+1. **`README.md` completo en español**:
+   - Incluye arquitectura del workspace, convenciones aplicadas, instrucciones de instalación y ejecución (`npm install` + `ng serve demo-app`), tablas de API completas por componente (`inputs`, `outputs`, `model`, modelos y ejemplos HTML) y decisiones de diseño relevantes.
+2. **Revisión visual en vivo (`localhost:4200`)**:
+   - Verificación manual del flujo completo (carga inicial en `Characters`, cambio de filtro `status`, cambio a `Episodes` / `Locations` con reseteo automático de filtro, modal de detalle vía `<ng-content>`, modal de confirmación de eliminación, responsividad mobile/desktop y tecla `Escape`).
+
+### Uso de herramientas de IA
+
+#### Registro 4 — Cierre documental y guion para video explicativo
+- **Prompt utilizado:** *"listo"* (cierre del Día 4: levantar la app demo, completar el `README.md` en español con tablas de API y preparar la entrega y el video explicativo).
+- **Qué se aceptó y por qué:** La documentación detallada en español para los cuatro componentes con ejemplos HTML copiables y una guía breve para estructurar el video explicativo enfocada en las decisiones técnicas.
+- **Qué se rechazó o modificó:** Se verificaron todos los nombres exactos de inputs, outputs, modelos y valores por defecto contra el código fuente antes de documentarlos en el `README.md`, evitando cualquier discrepancia entre la documentación y la implementación.
+
+### Retos y soluciones
+- **Consistencia de ejecución en Windows:** Se levantó el servidor de desarrollo (`npx ng serve demo-app --port 4200`) en modo persistente accesible desde el navegador local para la revisión visual y la grabación del video explicativo.
+
