@@ -68,3 +68,36 @@ Bitácora del proceso de desarrollo, decisiones técnicas, uso de herramientas d
 - **Desacoplamiento estricto en `<ui-table>`:** Se evitó inspeccionar propiedades de dominio (como `origin.name`) dentro de `getCellValue` para que la tabla siga siendo completamente agnóstica al dominio de Rick & Morty.
 - **Compilación de librería:** Se verificó con `ng build ui-lib` en modo `Ivy partial compilation mode`, compilando los 4 componentes y sus tipos públicos en `dist/ui-lib` sin errores.
 
+---
+
+## Día 3 — Servicio con Signals e Integración en `demo-app`
+
+### Decisiones técnicas tomadas
+1. **Servicio de estado reactivo (`RickMortyExplorerService`)**:
+   - Centraliza todas las signals privadas (`_activeResource`, `_statusFilter`, `_characters`, `_episodes`, `_locations`, `_totalCount`, `_loading`, `_error`, `_selectedRecord`, `_pendingDelete`, `_feedbackMessage`) y expone únicamente vistas de solo lectura (`.asReadonly()`) y `computed()`.
+   - Cancela peticiones anteriores en vuelo (`this.activeRequest?.unsubscribe()`) cuando el usuario cambia rápidamente de recurso o filtro, evitando *race conditions*.
+   - Ningún componente usa `HttpClient` directamente.
+2. **Tablas tipadas por recurso mediante `@switch`**:
+   - En lugar de forzar un cast inseguro (`as unknown as TableColumn<ResourceRecord>[]`), `AppComponent` renderiza `<ui-table>` según `explorer.activeResource()` con arrays tipados (`TableColumn<Character>[]`, `TableColumn<Episode>[]`, `TableColumn<Location>[]`).
+   - Esto garantiza inferencia estricta de tipos en `rows`, `columns` y `actionTriggered` con cero `any`.
+3. **Manejo real de la Rick and Morty API**:
+   - Solo `/character` soporta `?status=alive|dead|unknown`. Al cambiar a `Episodes` o `Locations`, el filtro se resetea a `null`, se deshabilita y se muestra un aviso informativo claro.
+   - HTTP `404` se traduce en estado vacío (`empty state`, `error = null`), mientras que otros errores HTTP o de red activan el estado rojo de error en `<ui-table>`.
+4. **Modales accesibles con `<ui-card>` y `<ng-content>`**:
+   - **Modal de detalle**: muestra todos los campos del registro seleccionado (personaje con imagen, status badge, especie, tipo, género, origen, ubicación, episodios, fecha y URL; episodio y ubicación con todos sus campos) y conecta `(headerClicked)`.
+   - **Modal de confirmación de eliminación**: confirma la acción `delete`, emite el flujo y elimina la fila del estado local mostrando un banner de feedback (aclarando que la API pública es de solo lectura).
+   - Ambos modales soportan cierre por botón `Cerrar`/`Cancelar`, clic fuera del card y tecla `Escape`.
+5. **Compatibilidad para clonado limpio (`fresh clone`)**:
+   - Se comprobó que `ng build demo-app` compila con éxito **incluso si `dist/ui-lib` no existe aún**, gracias al fallback configurado en `tsconfig.json` `paths`.
+
+### Uso de herramientas de IA
+
+#### Registro 3 — Servicio de Signals y UI del Explorer (`demo-app`)
+- **Prompt utilizado:** *"listo"* (continuación del Día 3 según el plan acordado).
+- **Qué se aceptó y por qué:** El patrón de signals privadas con `.asReadonly()`, la cancelación de peticiones con `Subscription.unsubscribe()`, el uso de `@switch` para mantener tipado estricto sin casts y los *type guards* (`isCharacter`, `isEpisode`, `isLocation`) para proyectar cada vista de detalle en `<ng-content>`.
+- **Qué se rechazó o modificó:** Se descartó enviar `?status=` en `/episode` y `/location` porque la API oficial de Rick & Morty no filtra esos endpoints por estado; en su lugar se deshabilita el selector con un aviso explicativo y se reinicia automáticamente el filtro. También se ajustó la búsqueda recursiva del script de auditoría (`Get-ChildItem -Recurse`) porque el glob inicial `projects\**\*.ts` en PowerShell no escaneaba todos los niveles.
+
+### Retos y soluciones
+- **Validación de compilación sin `dist/ui-lib`:** Se renombró temporalmente `dist/ui-lib`, se ejecutó `ng build demo-app` (exit code `0`, `240.94 kB` inicial) y se restauró `dist/ui-lib`, confirmando que `npm install && ng serve demo-app` funciona desde el primer intento.
+- **Auditoría estática de reglas:** Se revisaron los 14 archivos `.ts` en `projects/`: `0` usos de `any`, `0` decoradores `@Input()` / `@Output()`, `0` imports internos de `ui-lib`, `HttpClient` únicamente en `app.config.ts` y `RickMortyExplorerService`, y `standalone: true` + `OnPush` en los 5 componentes.
+
